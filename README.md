@@ -19,6 +19,8 @@ Custom web UI add-ons and services for the **Nokia FastMile 5G Gateway 3.2**:
 Tested on: Nokia FastMile 5G Gateway 3.2, software **1.2202.00.0287**
 (OpenWrt 21.02.2, kernel 5.4, aarch64). Other firmware may differ.
 
+Read more at the blog post: [blog.gingerbeardman.com/2026/11/06/extending-the-nokia-fastmile-5g-gateway-32/](https://blog.gingerbeardman.com/2026/11/06/extending-the-nokia-fastmile-5g-gateway-32/)
+
 ## Requirements
 
 - **A root shell on the gateway.** How to get one is out of scope for this

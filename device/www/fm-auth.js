@@ -185,7 +185,12 @@
   // and hand it a fresh answer. Network errors on that poll (common for a few
   // seconds after wake) are swallowed rather than treated as a logout.
   function patchExpireXhr() {
-    var P = XMLHttpRequest.prototype, open = P.open, add = P.addEventListener;
+    // Look up EventTarget's addEventListener at call time, never cache it: zone.js
+    // patches it after this runs, and calling the pre-zone original makes every
+    // XHR callback run outside Angular's zone. Change detection then skips the
+    // reply (e.g. LAN's Static DHCP list stays empty until the next click).
+    var P = XMLHttpRequest.prototype, open = P.open;
+    function add() { return EventTarget.prototype.addEventListener.apply(this, arguments); }
     P.open = function (m, u) {
       this._fmExpire = /check_expire_web_app\.cgi/.test(String(u));
       return open.apply(this, arguments);

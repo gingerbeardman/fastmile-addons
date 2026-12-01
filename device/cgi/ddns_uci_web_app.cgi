@@ -106,7 +106,18 @@ read_status() {
       return
       ;;
   esac
-  if pid_alive; then echo "Checking"; else echo "Updater stopped"; fi
+  # No update sent since the updater started. That's normal when the
+  # registered address already matches (e.g. after a reboot): ddns-scripts
+  # then only logs its 10-minute checks. Compare the last two addresses.
+  reg=""; loc=""
+  if [ -f "$log" ]; then
+    reg=$(grep -oE "Registered IP '[0-9]+(\.[0-9]+){3}'" "$log" 2>/dev/null | tail -n 1 | grep -oE '[0-9]+(\.[0-9]+){3}')
+    loc=$(grep -oE "Local IP '[0-9]+(\.[0-9]+){3}'" "$log" 2>/dev/null | tail -n 1 | grep -oE '[0-9]+(\.[0-9]+){3}')
+  fi
+  if ! pid_alive; then echo "Updater stopped"; return; fi
+  if [ -n "$reg" ] && [ "$reg" = "$loc" ]; then echo "Up to date: $loc"
+  elif [ -n "$reg" ] && [ -n "$loc" ]; then echo "Update pending"
+  else echo "Checking"; fi
 }
 
 json_get() {

@@ -7,7 +7,8 @@
 # The stock file is kept once as index.html.orig. Every run regenerates the
 # patched file from that .orig, so running it again is safe and picks up new
 # ?v= numbers. The patch:
-#   - adds fm-theme.css and fm-theme.js before </head>
+#   - adds fm-theme.css and fm-theme.js before </head>, with the home-screen
+#     app tags (manifest, icon, standalone, theme colour)
 #   - adds jsencrypt.min.js, sjcl.js, crypto_page.js (if not already there)
 #     and fm-auth.js before <app-root>
 #   - adds fm-menu.js and fm-sysinfo.js after </app-root>
@@ -25,10 +26,10 @@
 set -e
 INDEX=${1:-/webs/web_whw/index.html}
 ORIG=$INDEX.orig
-FM_THEME_CSS_V=${FM_THEME_CSS_V:-13}
+FM_THEME_CSS_V=${FM_THEME_CSS_V:-18}
 FM_THEME_JS_V=${FM_THEME_JS_V:-3}
-FM_AUTH_V=${FM_AUTH_V:-3}
-FM_MENU_V=${FM_MENU_V:-12}
+FM_AUTH_V=${FM_AUTH_V:-4}
+FM_MENU_V=${FM_MENU_V:-19}
 FM_SYSINFO_V=${FM_SYSINFO_V:-7}
 FM_MAIN_V=${FM_MAIN_V:-6}
 
@@ -127,6 +128,14 @@ awk -v hook="$HOOK" -v cssv="$FM_THEME_CSS_V" -v jsv="$FM_THEME_JS_V" -v authv="
 
     if (!head_done && (i = index(line, "</head>"))) {
       line = substr(line, 1, i - 1) \
+        "<link rel=\"manifest\" href=\"/web_whw/fm-manifest.json\">" \
+        "<link rel=\"apple-touch-icon\" href=\"/web_whw/fm-icon-180.png\">" \
+        "<meta name=\"apple-mobile-web-app-capable\" content=\"yes\">" \
+        "<meta name=\"mobile-web-app-capable\" content=\"yes\">" \
+        "<meta name=\"apple-mobile-web-app-title\" content=\"FastMile\">" \
+        "<meta name=\"apple-mobile-web-app-status-bar-style\" content=\"default\">" \
+        "<meta name=\"theme-color\" content=\"#f9f9f9\" media=\"(prefers-color-scheme: light)\">" \
+        "<meta name=\"theme-color\" content=\"#14161c\" media=\"(prefers-color-scheme: dark)\">" \
         "<link rel=\"stylesheet\" href=\"fm-theme.css?v=" cssv "\">" \
         "<script src=\"fm-theme.js?v=" jsv "\"></script>" substr(line, i)
       head_done = 1

@@ -6,12 +6,13 @@ addition is a separate file next to it:
 
 | File | What it does |
 |---|---|
-| `fm-menu.js` | Flat side menu, shared by the stock app and the add-on pages; session keep-alive |
-| `fm-theme.css`, `fm-theme.js` | Dark theme that follows the OS, zoom, layout fixes |
+| `fm-menu.js` | Flat menu in a drawer, shared by the stock app and the add-on pages; session keep-alive |
+| `fm-theme.css`, `fm-theme.js` | Responsive layout, dark theme that follows the OS |
 | `fm-auth.js` | Login helper (reuses the router's own crypto), auto re-login |
 | `ddns.html` | Dynamic DNS page (Application → Dynamic DNS) |
 | `adblock.html` | Adblock page (Security → Adblock) |
 | `vpn.html` | AdGuard VPN page (Application → VPN), see [vpn.md](vpn.md) |
+| `fm-manifest.json`, `fm-icon-*.png` | Home-screen app: manifest and icons |
 
 The CGIs that back the pages live in `/webs/` (`device/cgi/`).
 
@@ -37,20 +38,47 @@ keeper, see below).
 ## Flat menu
 
 The stock collapsible menu is replaced with one always-expanded list where the
-hierarchy is shown only by indentation, in a narrower sidebar.
+hierarchy is shown only by indentation.
 
-- Items mirror the stock menu, plus **Dynamic DNS**, **VPN** (Application)
-  and **Adblock** (Security). Labels come from the stock i18n files.
+- The menu is a drawer that slides in from the left over the page, which is
+  dimmed behind it. On tablet and desktop a thin rail down the left edge holds
+  the menu button, so the menu is always signposted; on a phone the button
+  sits beside the page heading. Picking a page, the button, a click on the
+  dimmed page, or Esc closes it.
 - Entries with no page of their own are styled as headings (smaller, grey).
 - The three **superadmin-only** stock pages are included, but shown only when
   the logged-in user is superadmin (as in the stock menu):
   Network → Cellular → **Cell Management**, Network → **ACS** (renamed from
   "ACS - Auto Configuration Server") and Security → **Access Control**.
-- The menu sits between the logo and the logout bar and scrolls within the
-  full sidebar height.
+- The menu sits between the logo and the logout bar and scrolls if it
+  doesn't fit.
+- **"Done" messages are dismissed.** The stock app confirms saves with a
+  snackbar ("Changes were applied successfully", OK button, 5 s). These are
+  closed as soon as they appear; failures stay, and so do the Ethernet WAN
+  messages that say a change needs a reboot. The texts come from the
+  router's language file, so it works in any language (list: `QUIET` in
+  `fm-menu.js`).
+- **Speed Test** drops the stock "by Ookla" (menu and page heading): the
+  fixed speed test measures against Cloudflare.
 - The language picker is hidden.
 - The Overview page's 5G/4G Radio Access panels open once per render; a
   collapse sticks.
+
+## Home-screen app
+
+Saved to an iPhone's home screen (Share → Add to Home Screen) or installed
+from Chrome, the UI opens like an app of its own: full screen, no browser
+bars, named FastMile, with its own icon (four white signal bars on blue).
+
+- `fm-manifest.json`: name, `start_url`/`scope` `/web_whw/` (so our pages
+  stay inside the app), `display: standalone`, icons.
+- `fm-icon-180.png` (Apple touch icon), `fm-icon-192.png`, `fm-icon-512.png`
+  (also maskable). Drawn for this project; no Nokia artwork.
+- Head tags (manifest link, touch icon, `apple-mobile-web-app-capable`,
+  title, status bar, `theme-color` for light and dark) go into the stock
+  `index.html` through `patch-index.sh`, and are in our pages.
+- An installed app has its own storage, separate from Safari: log in once
+  inside the app and auto-login works from then on.
 
 ## Status → General: System card
 
@@ -90,13 +118,33 @@ has `InternetGatewayDevice.X_ALU-COM_ModemDeviceInfo.ProcessStatus` and
 `.MemoryStatus`, but reading them on the tested unit ran for minutes and was
 followed by a watchdog reset.
 
-## Dark theme and zoom
+## Responsive layout and dark theme
 
 - `fm-theme.js` toggles `html.fm-dark` from `prefers-color-scheme`, live.
 - `fm-theme.css` restyles the stock app and the add-on pages for dark mode
   (status dots, error text, tooltips, logo, the Messages icon, Access Control
   labels and so on). Light mode keeps the stock look.
-- `html{zoom:.9}` fits more on screen. Change it in `fm-theme.css`.
+- **Responsive layout.** The stock app sets `min-width:1500px` on the page,
+  which forced a horizontal scroll on most screens (we used to work around it
+  with `zoom:.9`). `fm-theme.css` removes it and lets pages use the window,
+  up to 1400px wide, at 100%. Three widths: wide (1100px and up) keeps the
+  stock layouts with fluid columns, medium (700-1099px) uses two columns,
+  narrow (under 700px) one column, with wide tables scrolling sideways in
+  their card.
+- **Tables** (Connected Devices, Port Forwarding, Speed Test history…): the
+  stock cap of 110px per cell is removed, so values stay on one line; only
+  text with spaces (wraps at a space) and long unbroken values like IPv6
+  (break anywhere) wrap when needed. MAC and IPv4 addresses never wrap. A
+  table too wide for its card shows each row as a card of "label: value"
+  lines instead (labels copied from the column headers by `fm-menu.js`),
+  side by side where there's room, so no column is cut off or scrolled out
+  of sight.
+- Overview, Status → General and Speed Test have their own grid overrides.
+  Status → General flows its cards instead of using the stock named areas,
+  which left an empty column for a Wi-Fi card this model doesn't show.
+- Angular injects the stock component styles after `fm-theme.css`, so the
+  overrides use `!important`. They rely on the stock class names: after a
+  firmware update a page may fall back to its stock layout.
 
 ## Sessions: keep-alive and auto re-login
 
@@ -110,7 +158,7 @@ allows **one session at a time**: a new login ends the previous one.
   It is never written into a file served by the router. A login on the stock
   screen stores both once the app confirms the user, so a superadmin stays
   superadmin after a re-login. `FM.forget()` (or clearing site data) removes
-  them.
+  them; `FM.logout()` ends the session and pauses auto-login.
 - **Keep-alive:** `fm-menu.js`, loaded on every page, checks `check_expire`
   every 4 minutes and on tab focus. While the session is valid it makes one
   authenticated GET, which resets the countdown. It never logs in by itself
@@ -126,6 +174,14 @@ allows **one session at a time**: a new login ends the previous one.
   the single session from each other every 10 s. A background window now
   holds the "expired" answer back and logs in again when it gets focus. Run
   the mock with `MOCK_SINGLE=1` to get the router's one-session behaviour.
+- **Logout means logged out.** Pressing Logout (the stock button, or the
+  link on our pages, which now ends the session too) sets `fm_out` in
+  `localStorage`. That turns off every automatic login (page load,
+  keep-alive, the `check_expire` hook) in all tabs until you log in by hand
+  on the stock login screen or a page's password gate. The stored password
+  is kept. Before, the keep-alive saw "expired" right after a logout and
+  logged straight back in, so the app showed Login while the browser had a
+  live session.
 - **Limits:** the tab has to stay open. Any other tool that logs in (for
   example `client/fm.py`) logs the browser out.
 
@@ -207,6 +263,14 @@ the stock UI has no page for it, and the native DDNS CGI only supports a
 couple of providers. `ddns.html` and `ddns_uci_web_app.cgi` read and write
 the `ddns` UCI config directly. The config is kept in `/data/config/ddns` and
 restored by `rc.local` at boot.
+
+The Status line comes from the updater's log: "Updated: <address>" after an
+update, "Up to date: <address>" when the registered and current addresses
+match (normal after a reboot: no update is needed, so none is logged),
+"Update pending" when they differ, "Update rejected" or "Updater failed".
+The light is green for "Updated" and "Up to date". The CGI is deployed by
+`update-ui.sh` too.
+
 
 ## Adblock
 

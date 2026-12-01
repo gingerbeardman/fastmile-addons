@@ -1,8 +1,150 @@
-/* fm-theme.css — scale the stock UI, and a dark palette.
-   100% is a little large and one browser step (90%) is a little small.
-   fm-theme.js sets .fm-dark from the system's prefers-color-scheme. */
+/* fm-theme.css — responsive layout for the stock UI and our pages, and a
+   dark palette. fm-theme.js sets .fm-dark from the system's
+   prefers-color-scheme. The sidebar is replaced by a menu button
+   (fm-menu.js), so the page has the whole window.
 
-html{zoom:.9}
+   Stock component styles are injected by Angular after this sheet, with the
+   same class names plus a [_ngcontent-*] attribute, so overrides here need
+   !important. Breakpoints: wide >= 1100px (stock layouts, fluid columns),
+   medium 700-1099px (two columns), narrow < 700px (one column). */
+
+/* ---------- page width ---------- */
+/* headings are a row of crumbs: let them wrap as whole crumbs */
+.page-title{flex-wrap:wrap;column-gap:.3em}
+/* Stock sets min-width:1500px on html and body (inline and in styles.css),
+   which forced a horizontal scroll on most screens. */
+html,body{min-width:0!important}
+.page{min-width:0!important;max-width:1400px!important}
+@media (max-width:699px){
+  .page{padding:24px 14px 40px!important}
+  .fm-burger{top:20px!important;left:6px!important}
+}
+
+/* ---------- Overview ---------- */
+.overview-grid-container{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(300px,.9fr)!important;
+  grid-template-rows:auto!important;
+  grid-template-areas:"network-overview network-overview device-info" "internet-connection devices device-info"!important}
+@media (max-width:1099px){
+  .overview-grid-container{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;
+    grid-template-areas:"network-overview network-overview" "device-info internet-connection" "device-info devices"!important}
+}
+@media (max-width:699px){
+  .overview-grid-container{grid-template-columns:minmax(0,1fr)!important;
+    grid-template-areas:"network-overview" "internet-connection" "devices" "device-info"!important}
+}
+
+/* Network Overview row: Internet -> Gateway -> Devices. Stock is a grid of
+   five auto columns (100px icons, fixed arrows) that spills out of a narrow
+   card. The arrows now stretch and shrink first, then the icons. */
+.network-overview__display-devices{display:flex!important;align-items:flex-start;
+  justify-content:center;column-gap:8px!important}
+.network-overview__display-devices>*{min-width:0}
+/* the card is a grid: let the row shrink below its icons' natural width */
+.network-overview{grid-template-columns:minmax(0,1fr)}
+.network-overview__display-devices>.network-overview__display-devices_device{flex:0 1 100px;
+  grid-template-columns:minmax(0,1fr);text-align:center}
+.network-overview__display-devices>.mat-divider-position{flex:1 1 0;min-width:28px;max-width:160px;
+  align-self:stretch;display:flex;align-items:center}
+.network-overview__display-devices>.mat-divider-position img{width:100%;height:auto}
+.img-wrapper-network-overview{width:100px!important;max-width:100%;height:auto!important;aspect-ratio:1}
+.img-wrapper-network-overview img{max-width:100%;height:auto}
+/* red X badge: stock places it 76px from the left of a 100px icon; pin it to
+   the icon's top-right corner so it follows a smaller icon */
+.network-overview .img-wrapper-network-overview{position:relative}
+.network-overview .small-icon-container{padding:0!important;left:auto!important;right:0;top:4%;
+  width:24%!important;min-width:16px;height:auto!important}
+.network-overview .small-icon-container img{width:100%;height:auto}
+@media (max-width:379px){
+  .network-overview__display-devices_device .icon-title{font-size:13px!important}
+  .network-overview__display-devices_device .text-light-grey{font-size:11px!important}
+  .network-overview__display-devices{column-gap:4px!important}
+  .network-overview__display-devices>.mat-divider-position{min-width:20px}
+}
+
+/* ---------- Status / General ---------- */
+/* The stock named areas leave an empty column for the Wi-Fi card, which this
+   model doesn't show; flow the cards instead, System first. */
+.status-grid-container{grid-template-columns:repeat(3,minmax(0,1fr))!important;
+  grid-template-areas:none!important;grid-template-rows:none!important;grid-auto-flow:row dense!important}
+.status-grid-container>*{grid-area:auto!important}
+/* fm-sysinfo.js pins the System card to grid-area:total */
+.status-grid-container>.fm-sys{grid-column:span 2!important;grid-row:auto!important;order:-1}
+@media (max-width:1099px){
+  .status-grid-container{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+}
+@media (max-width:699px){
+  .status-grid-container{grid-template-columns:minmax(0,1fr)!important}
+  .status-grid-container>.fm-sys{grid-column:auto!important}
+}
+
+/* ---------- Speed Test ---------- */
+.speedtest__card{width:auto!important;max-width:650px}
+@media (max-width:1099px){
+  .speedtest-grid-container{grid-template-columns:minmax(0,1fr)!important;
+    grid-template-areas:none!important}
+  .speedtest-grid-container>*{grid-area:auto!important}
+}
+
+/* ---------- other card grids (Statistics, APN, ...) ---------- */
+.grid-container,.ap-grid-container{grid-template-columns:repeat(auto-fill,minmax(300px,1fr))!important}
+@media (max-width:699px){
+  .grid-container,.ap-grid-container{grid-template-columns:minmax(0,1fr)!important}
+}
+
+/* ---------- fixed widths inside cards ---------- */
+.value-container,.value-container-big,.nokia-save-button,.nokia-save-button-grid,.save-button{max-width:100%!important}
+.sms-content-text,.sms-content-text-unread,.speedtest-content-text{width:auto!important;max-width:100%}
+.tooltip .tooltiptext{max-width:min(750px,90vw)}
+.nokia-dialog .mat-dialog-container,.speedtest-dialog .mat-dialog-container{min-width:0!important;
+  max-width:min(1000px,calc(100vw - 32px))!important}
+.cdk-overlay-pane{max-width:calc(100vw - 32px)!important}
+@media (max-width:699px){
+  /* label/value grids: forms set min-width:480px inline */
+  .nokia-twocol-grid,.nokia-twocol-grid-single,.nokia-threecol-grid-single{min-width:0!important}
+  .value-container,.value-container-big{width:100%!important}
+}
+
+/* ---------- stock tables (Connected Devices, Port Forwarding, ...) ---------- */
+/* Stock caps every cell at 110px (td{max-width:110px}), which squeezed
+   values onto two lines. Uncap, keep cells on one line, and let only some
+   wrap when there's no room (fm-menu.js marks them: fm-wrap-sp at spaces,
+   fm-wrap anywhere for long unbroken values like IPv6). */
+table.table td{max-width:none!important}
+table.table :is(th,td){padding:8px 10px;white-space:nowrap}
+table.table td.fm-wrap-sp{white-space:normal}
+table.table td.fm-wrap{white-space:normal;overflow-wrap:anywhere;min-width:8em}
+
+/* A table too wide for its card (fm-menu.js adds .fm-cards and copies each
+   column header into its cells' data-label) shows each row as a card of
+   "label: value" lines, side by side where there's room, so no column is
+   cut off or hidden off screen. */
+table.fm-cards{display:block;width:100%}
+table.fm-cards tbody{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));column-gap:24px}
+table.fm-cards thead,table.fm-cards tr:has(> th){display:none}
+table.fm-cards tr{display:block;height:auto!important;padding:8px 0;border-bottom:1px solid rgba(127,127,127,.25)}
+table.fm-cards td{display:flex;justify-content:space-between;align-items:baseline;gap:12px;
+  max-width:none!important;width:auto!important;height:auto!important;min-height:0!important;
+  padding:3px 4px!important;border:0!important;
+  text-align:right!important;white-space:normal!important;overflow-wrap:anywhere;line-height:20px}
+table.fm-cards td[data-label]::before{content:attr(data-label);flex:0 0 auto;max-width:45%;
+  text-align:left;color:#757575;font-size:13px;overflow-wrap:normal}
+table.fm-cards td:not([data-label]),table.fm-cards td[colspan]{justify-content:center;text-align:center!important}
+
+/* ---------- our pages (VPN, DDNS, Adblock) ---------- */
+.grid .box{max-width:100%}
+@media (max-width:699px){
+  .grid{grid-template-columns:auto minmax(0,1fr)!important;column-gap:12px}
+  .grid .k{white-space:nowrap}
+  /* rows are 60px tall via line-height; a wrapped value would get 60px per
+     line, so use a normal line-height and a 60px minimum row instead */
+  .grid .k,.grid .v{line-height:20px;min-height:60px;box-sizing:border-box;padding:8px 0}
+  .grid .k{display:flex;align-items:center}
+  .grid .v{white-space:normal;text-align:right}
+  .grid .v code{overflow-wrap:anywhere}
+  .grid .box{width:100%!important}
+  .seg span{padding:8px 10px!important;line-height:18px!important;height:100%;box-sizing:border-box;
+    display:flex!important;align-items:center;justify-content:center;text-align:center}
+}
 
 html.fm-dark{
   color-scheme:dark;
@@ -27,6 +169,7 @@ html.fm-dark .nokia-theme{
 }
 html.fm-dark body{background:#14161c;color:#e6e8ee}
 html.fm-dark .fm-mi{color:#b0b6c2}
+html.fm-dark .fm-burger{color:#e6e8ee}
 html.fm-dark .fm-mi.fm-mh{color:#6c7382}
 html.fm-dark a.fm-mi:hover,
 html.fm-dark a.fm-mi:focus,

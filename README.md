@@ -2,7 +2,7 @@
 
 Custom web UI add-ons and services for the **Nokia FastMile 5G Gateway 3.2**:
 
-- **Web UI:** a flat, always-expanded side menu (including the hidden
+- **Web UI:** a flat, always-expanded menu in a slide-in drawer (including the hidden
   superadmin pages), a dark mode that follows the OS, session keep-alive and
   automatic re-login, so the UI stops logging you out.
 - **Dynamic DNS:** a page for OpenWrt's `ddns-scripts`, which the firmware

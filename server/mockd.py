@@ -136,6 +136,11 @@ class H(BaseHTTPRequestHandler):
                  "pubkey": DUMMY_PUBKEY},
                 extra=[("Set-Cookie", f"lnonce={esc(n)}; Path=/")])
 
+        # The stock Logout button sends a GET (the router ends the session)
+        if path == "/login_web_app.cgi" and "out" in qs:
+            SESSIONS.pop(self._cookies().get("sid", ""), None); _save_sessions()
+            return self._json({"result": 0})
+
         if path == "/check_expire_web_app.cgi":
             return self._json({"expired": "no" if self._sid_valid() else "yes"})
 

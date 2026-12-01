@@ -15,8 +15,8 @@ WEBROOT=/webs/web_whw
 SRC=$(dirname "$0")/www
 STAMP=$(date +%Y%m%d-%H%M%S)
 DIR=$(dirname "$0")
-FILES="fm-menu.js fm-auth.js fm-sysinfo.js fm-theme.css fm-theme.js ddns.html adblock.html vpn.html"
-CGIS="sysinfo_web_app.cgi"
+FILES="fm-menu.js fm-auth.js fm-sysinfo.js fm-theme.css fm-theme.js ddns.html adblock.html vpn.html fm-manifest.json fm-icon-180.png fm-icon-192.png fm-icon-512.png"
+CGIS="sysinfo_web_app.cgi ddns_uci_web_app.cgi"
 
 [ -f /data/sysupgrade.tgz.real ] || {
   echo "/data/sysupgrade.tgz.real missing; refusing to build a new archive" >&2
@@ -76,7 +76,7 @@ cat <<EOF
 
 Updated. Reload http://192.168.1.1/web_whw/ (versioned URLs bypass the cache).
 Revert: cp the web files in /data/ui-backup-$STAMP back into $WEBROOT and any
-  *_web_app.cgi there back into /webs (if none was saved, delete /webs/$CGIS), and
+  *_web_app.cgi there back into /webs (delete any of $CGIS that has no saved copy), and
   cp /data/ui-backup-$STAMP/sysupgrade.tgz.real /data/sysupgrade.tgz.real
 
 EOF

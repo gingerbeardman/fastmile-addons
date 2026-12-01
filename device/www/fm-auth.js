@@ -16,6 +16,14 @@
  * stored, that response is held back, a silent re-login is done, and the app
  * sees a fresh check_expire result instead.
  *
+ * Logout means logged out. Pressing Logout (the stock button, or the link on
+ * our pages) sets localStorage "fm_out", which turns off every automatic
+ * login (page load, keep-alive, the check_expire hook) in all tabs until the
+ * next manual login (the stock login screen or a page's password gate). The
+ * stored password is kept. Before this, the keep-alive saw "expired" right
+ * after a logout and logged straight back in, so the stock app showed Login
+ * while the browser held a live session.
+ *
  * Only the focused window re-logs in. The router allows one web session, and
  * two windows with separate cookies (a private window, another profile, a
  * Dock web app) used to take it from each other every 10 s. A window in the
@@ -27,6 +35,7 @@
  *   FM.login(pw[,user])-> Promise<bool>, explicit login, stores user+pw on success
  *   FM.get(endpoint)   -> Promise<Response>  (session ensured, GET)
  *   FM.post(ep, obj)   -> Promise<Response>  (session ensured, csrf added)
+ *   FM.logout()        -> end the session, no auto-login until a manual login
  *   FM.forget()        -> wipe stored credential + session
  *   FM.hasCred()       -> bool
  */
@@ -41,10 +50,16 @@
   function rand16b64() {   // 4 words = 16 bytes, base64 (un-escaped)
     return sjcl.codec.base64.fromBits(sjcl.random.randomWords(4, 0));
   }
+  // After a deliberate logout the stored password is ignored until the next
+  // manual login (setPw clears the flag).
+  function loggedOut() { try { return localStorage.getItem("fm_out") === "1"; } catch (e) { return false; } }
   function getPw() {
+    if (loggedOut()) return "";
     try { return localStorage.getItem("fm_pw") || ""; } catch (e) { return ""; }
   }
-  function setPw(p) { try { localStorage.setItem("fm_pw", p); } catch (e) {} }
+  function setPw(p) {
+    try { localStorage.setItem("fm_pw", p); localStorage.removeItem("fm_out"); } catch (e) {}
+  }
   function setUser(u) { try { localStorage.setItem("fm_user", u); } catch (e) {} }
 
   function nonce() {
@@ -128,6 +143,28 @@
         body: parts.join("&")
       });
     });
+  }
+
+  function markLoggedOut() { try { localStorage.setItem("fm_out", "1"); } catch (e) {} }
+  function logout() {
+    markLoggedOut();
+    return fetch("/login_web_app.cgi?out", { credentials: "include", cache: "no-store" })
+      .catch(function () {})
+      .then(function () { try { sessionStorage.clear(); } catch (e) {} });
+  }
+  // The stock Logout button ends the session itself; just record it. Our
+  // pages' Logout link (data-fm-logout) ends it here, then follows the link.
+  function watchLogout() {
+    document.addEventListener("click", function (ev) {
+      var t = ev.target && ev.target.closest ? ev.target : null;
+      if (!t) return;
+      if (t.closest("#logout-button")) { markLoggedOut(); return; }
+      var a = t.closest("a[data-fm-logout]");
+      if (a) {
+        ev.preventDefault();
+        logout().then(function () { location.href = a.href; });
+      }
+    }, true);
   }
 
   function forget() {
@@ -226,11 +263,11 @@
     };
   }
 
-  try { watchStockLogin(); patchExpireXhr(); } catch (e) {}
+  try { watchStockLogin(); watchLogout(); patchExpireXhr(); } catch (e) {}
 
   window.FM = {
     USER: getUser(), login: login, ensure: ensure, relogin: relogin, get: get, post: post,
-    forget: forget, hasCred: function () { return !!getPw(); },
+    logout: logout, forget: forget, hasCred: function () { return !!getPw(); },
     focused: focused, waitFocus: function () { pendingFocus = true; },
     setCred: setPw
   };

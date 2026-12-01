@@ -3,6 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- home-screen app (see docs/web-ui.md) -->
+<link rel="manifest" href="/web_whw/fm-manifest.json">
+<link rel="apple-touch-icon" href="/web_whw/fm-icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="FastMile">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#f9f9f9" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#14161c" media="(prefers-color-scheme: dark)">
 <title>VPN — FastMile 5G Gateway</title>
 <style>
   @font-face{font-family:NokiaPureHeadline;font-weight:400;font-display:swap;
@@ -87,9 +96,9 @@
   .status.ok{color:#3a8a41} .status.err{color:#e23b3b}
   .mono{font-variant-numeric:tabular-nums}
 </style>
-<link rel="stylesheet" href="/web_whw/fm-theme.css?v=13">
+<link rel="stylesheet" href="/web_whw/fm-theme.css?v=18">
 <script src="/web_whw/fm-theme.js?v=3"></script>
-<script src="/web_whw/fm-menu.js?v=12"></script>
+<script src="/web_whw/fm-menu.js?v=19"></script>
 </head>
 <body>
 <aside class="sidenav">
@@ -99,7 +108,7 @@
     <hr>
     <div class="logout-row">
       <img class="avatar" src="/web_whw/assets/icons/Avatar.svg" alt="">
-      <div class="user"><span>admin</span><a href="/web_whw/#/overview">Logout</a></div>
+      <div class="user"><span>admin</span><a href="/web_whw/#/overview" data-fm-logout>Logout</a></div>
       <span class="lang">English</span>
     </div>
   </div>
@@ -169,7 +178,7 @@
 <script src="/web_whw/assets/js/jsencrypt.min.js"></script>
 <script src="/web_whw/assets/js/sjcl.js"></script>
 <script src="/web_whw/assets/js/crypto_page.js"></script>
-<script src="/web_whw/fm-auth.js?v=3"></script>
+<script src="/web_whw/fm-auth.js?v=4"></script>
 <script>
   var $ = function (id) { return document.getElementById(id); };
   FMMenu.render($("menu"));

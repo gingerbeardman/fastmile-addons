@@ -35,6 +35,9 @@ cp "$SRC/fm-menu.js"  "$WEBROOT/fm-menu.js"
 cp "$SRC/fm-sysinfo.js" "$WEBROOT/fm-sysinfo.js"
 cp "$SRC/fm-theme.js"  "$WEBROOT/fm-theme.js"
 cp "$SRC/fm-theme.css" "$WEBROOT/fm-theme.css"
+for f in fm-manifest.json fm-icon-180.png fm-icon-192.png fm-icon-512.png; do   # home-screen app
+  cp "$SRC/$f" "$WEBROOT/$f"; chmod 755 "$WEBROOT/$f"
+done
 cp "$SRC/ddns.html"   "$WEBROOT/ddns.html"
 [ -f "$SRC/adblock.html" ] && cp "$SRC/adblock.html" "$WEBROOT/adblock.html"
 [ -f "$SRC/vpn.html" ] && cp "$SRC/vpn.html" "$WEBROOT/vpn.html"
@@ -78,7 +81,8 @@ rm -rf "$STAGE"
 mkdir -p "$STAGE/webs/web_whw" "$STAGE/etc"
 cp "$WEBROOT/fm-auth.js" "$WEBROOT/fm-menu.js" "$WEBROOT/fm-sysinfo.js" "$WEBROOT/fm-theme.js" \
   "$WEBROOT/fm-theme.css" "$WEBROOT/ddns.html" "$WEBROOT/index.html" \
-  "$WEBROOT/index.html.orig" "$STAGE/webs/web_whw/"
+  "$WEBROOT/index.html.orig" "$WEBROOT/fm-manifest.json" "$WEBROOT/fm-icon-180.png" \
+  "$WEBROOT/fm-icon-192.png" "$WEBROOT/fm-icon-512.png" "$STAGE/webs/web_whw/"
 mkdir -p "$STAGE/webs/web_whw/assets/i18n"
 cp "$WEBROOT/assets/i18n/en.json" "$WEBROOT/assets/i18n/ja.json" \
   "$STAGE/webs/web_whw/assets/i18n/"

@@ -58,6 +58,9 @@ hierarchy is shown only by indentation.
   messages that say a change needs a reboot. The texts come from the
   router's language file, so it works in any language (list: `QUIET` in
   `fm-menu.js`).
+- **LAN and LAN IPv6 headings** read "Network / LAN Settings / …". The
+  stock headings ask for `SIDEMENU.ETHERNET`, which isn't in the language
+  file, so the raw key showed.
 - **Speed Test** drops the stock "by Ookla" (menu and page heading): the
   fixed speed test measures against Cloudflare.
 - The language picker is hidden.
@@ -77,6 +80,11 @@ bars, named FastMile, with its own icon (four white signal bars on blue).
 - Head tags (manifest link, touch icon, `apple-mobile-web-app-capable`,
   title, status bar, `theme-color` for light and dark) go into the stock
   `index.html` through `patch-index.sh`, and are in our pages.
+- No double-tap zoom (`touch-action: manipulation` on every element, as it
+  isn't inherited; pinch zoom still works). iOS ignored that on some stock
+  pages, so `fm-menu.js` also cancels the second tap of a quick double tap
+  and sends one click in its place. Form fields are 16px on touch screens so iOS doesn't zoom in
+  when one gets focus.
 - An installed app has its own storage, separate from Safari: log in once
   inside the app and auto-login works from then on.
 
@@ -142,6 +150,12 @@ followed by a watchdog reset.
 - Overview, Status → General and Speed Test have their own grid overrides.
   Status → General flows its cards instead of using the stock named areas,
   which left an empty column for a Wi-Fi card this model doesn't show.
+- **Form labels.** The stock form grids set their 60px row height with
+  `line-height:60px`, so a label that wrapped on a phone ("Enable Single
+  SSID", "Reboot Device") had 60px between its lines. Labels now use normal
+  line spacing in a row at least 60px tall. Buttons floated beside a
+  heading (Wi-Fi Schedule's New Schedule) are kept inside the heading, so
+  they no longer squeeze the card below to half width.
 - Angular injects the stock component styles after `fm-theme.css`, so the
   overrides use `!important`. They rely on the stock class names: after a
   firmware update a page may fall back to its stock layout.

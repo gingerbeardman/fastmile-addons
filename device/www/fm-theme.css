@@ -8,9 +8,23 @@
    !important. Breakpoints: wide >= 1100px (stock layouts, fluid columns),
    medium 700-1099px (two columns), narrow < 700px (one column). */
 
+/* ---------- touch ---------- */
+/* No double-tap zoom (pinch zoom still works). touch-action isn't inherited,
+   and on a phone the stock page sits inside its own scrolling container, so
+   it has to be on every element, not just html. iOS also zooms into any
+   form field under 16px on focus, so fields are 16px on touch screens. */
+html,body,*{touch-action:manipulation}
+@media (pointer:coarse){
+  input,select,textarea,.mat-input-element,.mat-select-value,.box{font-size:16px!important}
+}
+
 /* ---------- page width ---------- */
 /* headings are a row of crumbs: let them wrap as whole crumbs */
 .page-title{flex-wrap:wrap;column-gap:.3em}
+/* Some headings float a button (New Schedule, Add...) to the right. Once the
+   heading wraps, the float hung below it and squeezed the card beside it to
+   half width; contain it in the heading instead. */
+.page-title::after{content:"";display:table;clear:both}
 /* Stock sets min-width:1500px on html and body (inline and in styles.css),
    which forced a horizontal scroll on most screens. */
 html,body{min-width:0!important}
@@ -84,6 +98,11 @@ html,body{min-width:0!important}
     grid-template-areas:none!important}
   .speedtest-grid-container>*{grid-area:auto!important}
 }
+/* Latest Results: labels sat on 42px lines, so "Download (Mbps)" split in
+   two around the icon, and the download icon was drawn at twice the size */
+.speedtest__card__row{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important}
+.speedtest-desc-text{line-height:20px!important;align-items:center;gap:8px}
+.speedtest-desc-text img{width:42px!important;height:42px!important;flex:none}
 
 /* ---------- other card grids (Statistics, APN, ...) ---------- */
 .grid-container,.ap-grid-container{grid-template-columns:repeat(auto-fill,minmax(300px,1fr))!important}
@@ -102,6 +121,32 @@ html,body{min-width:0!important}
   /* label/value grids: forms set min-width:480px inline */
   .nokia-twocol-grid,.nokia-twocol-grid-single,.nokia-threecol-grid-single{min-width:0!important}
   .value-container,.value-container-big{width:100%!important}
+}
+
+/* ---------- labels in form grids ---------- */
+/* The stock form grids get their 60px row height from line-height:60px, so a
+   label that wraps ("Enable Single SSID", "Reboot Device", "Connection
+   Request Username") got 60px between its lines and split around the
+   control. Rows keep their 60px height, with normal line spacing. */
+:is(.nokia-onecol-grid,.nokia-twocol-grid,.nokia-twocol-grid-single,
+    .nokia-threecol-grid-single,.nokia-fivecol-grid)>:is(
+  .name-of-value-in-grid,.name-of-value-in-grid-bold,.name-of-value-in-grid-last,
+  .name-of-value-in-grid-single,.name-of-value-in-card-single){
+  line-height:20px!important;min-height:60px;box-sizing:border-box;
+  display:flex;align-items:center;flex-wrap:wrap;column-gap:4px;padding:8px 8px 8px 0}
+/* label plus hint (Static Routes): two 30px rows clipped the wrapped hint */
+.name-of-value-in-grid-with-msg{grid-template-rows:auto auto!important;
+  line-height:20px!important;align-content:center;padding:8px 8px 8px 0;row-gap:2px}
+.name-of-value-in-grid-with-msg *{white-space:normal!important;overflow:visible!important;
+  word-break:normal!important;overflow-wrap:break-word!important}
+
+/* Wi-Fi Schedule: a long date and time was cut off in the right column */
+app-wifi-schedule .status-card{grid-template-columns:minmax(0,1fr) auto!important;column-gap:12px}
+app-wifi-schedule .status-card>*{min-width:0}
+/* NTP's heading only shows once the router answers: keep the card clear of
+   the menu button meanwhile */
+@media (max-width:699px){
+  app-ntp>form:first-child{margin-top:48px}
 }
 
 /* ---------- stock tables (Connected Devices, Port Forwarding, ...) ---------- */

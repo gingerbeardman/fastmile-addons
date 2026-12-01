@@ -337,6 +337,20 @@
   document.addEventListener("keydown", function (e) {
     if (e.key === "Escape" && isOpen()) setOpen(false);
   });
+  // No double-tap zoom on iPhone. iOS ignored touch-action:manipulation on
+  // some stock pages, so cancel the second tap of a quick pair and click it
+  // ourselves (a fast double tap on a button still counts twice). Form fields
+  // are left alone so tapping into them still works. Pinch zoom is unaffected.
+  var lastTap = 0;
+  document.addEventListener("touchend", function (e) {
+    var now = Date.now(), quick = now - lastTap < 350;
+    lastTap = now;
+    if (!quick || e.touches.length || e.changedTouches.length !== 1) return;
+    var t = e.target;
+    if (t.closest && t.closest("input,select,textarea,[contenteditable]")) return;
+    e.preventDefault();
+    if (t.click) t.click();
+  }, { passive: false });
   // Login/Logout (stock or ours) changes the page under the drawer: close it
   document.addEventListener("click", function (e) {
     if (isOpen() && e.target.closest &&
@@ -412,6 +426,16 @@
       [].forEach.call(document.querySelectorAll('mat-expansion-panel-header[aria-expanded="false"]:not([data-fm-auto])'),
         function (hd) { hd.setAttribute("data-fm-auto", "1"); hd.click(); });
     }
+    // LAN and LAN IPv6 headings ask for SIDEMENU.ETHERNET, which isn't in the
+    // language file, so the raw key showed. The menu calls it LAN Settings.
+    // (Waits for the language file, so the label is in the right language.)
+    if (labels.LAN_SETTINGS)
+      [].forEach.call(document.querySelectorAll(".page-title, .page-title *"), function (el) {
+        [].forEach.call(el.childNodes, function (n) {
+          if (n.nodeType === 3 && n.nodeValue.indexOf("SIDEMENU.ETHERNET") >= 0)
+            n.nodeValue = n.nodeValue.replace("SIDEMENU.ETHERNET", labels.LAN_SETTINGS);
+        });
+      });
     // Speed Test page heading: drop "by Ookla" (it's a text node after the
     // "Diagnostics /" crumb, rendered by the translate pipe)
     if (current() === "diagnostics/speedtest") {
